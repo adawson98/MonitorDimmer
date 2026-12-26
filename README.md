@@ -22,6 +22,9 @@ Double-click **`Start-MonitorDimmer.bat`**, or run directly:
 powershell -NoProfile -ExecutionPolicy Bypass -Sta -File MonitorDimmer.ps1
 ```
 
+To keep only the main (primary) monitor lit and black out the rest, use
+**`Start-MonitorDimmer-KeepMain.bat`** (`-KeepPrimary -Level 1.0`).
+
 ## Default hotkeys
 
 | Hotkey | Action |

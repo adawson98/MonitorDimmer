@@ -4,6 +4,9 @@ param(
     [string]$PinProcess = '',
     # Start with EVERY monitor dimmed (same as pressing Ctrl+Alt+A).
     [switch]$DimAll,
+    # Always keep the Windows primary ("main") monitor lit and dim all others,
+    # regardless of focus.
+    [switch]$KeepPrimary,
     # Starting dim level, 0.05-1.0. 0 = use $DimLevelStart below. Use something
     # like 0.5 with -DimAll so the screen you are using stays readable.
     [double]$Level = 0
@@ -232,6 +235,9 @@ function Get-PinnedScreenName {
 }
 
 function Get-ActiveScreenName {
+    # Main-monitor mode: the primary display always wins, focus is ignored.
+    if ($KeepPrimary) { return [System.Windows.Forms.Screen]::PrimaryScreen.DeviceName }
+
     # Pinned process running? Its monitor wins, focus is ignored.
     $pinned = Get-PinnedScreenName
     if ($null -ne $pinned) { return $pinned }
@@ -429,7 +435,7 @@ function Update-TrayText {
     $pct   = [int]($controller.DimLevel * 100)
     # NotifyIcon.Text is capped at 63 chars.
     if ($controller.AllDim) { $state = 'ALL' }
-    $pin   = if ($PinProcess) { " pin:$PinProcess" } else { '' }
+    $pin   = if ($KeepPrimary) { ' main lit' } elseif ($PinProcess) { " pin:$PinProcess" } else { '' }
     $script:Tray.Text = "Monitor Dimmer: $state, $pct%$pin (Ctrl+Alt+F)"
     $script:TrayToggleItem.Text    = if ($controller.IsActive) { 'Dimming on  (click to turn off)' } else { 'Dimming off  (click to turn on)' }
     $script:TrayToggleItem.Checked = $controller.IsActive
